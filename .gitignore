@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# database
+*.db
+*.db-shm
+*.db-wal
+
+# node / angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# env & secrets
+.env
+*.local
+appsettings.*.local.json
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

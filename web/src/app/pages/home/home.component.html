@@ -1,0 +1,116 @@
+<main class="wrap">
+  <section class="hero">
+    <span class="pill"><span class="dot"></span> v1 · rule-based · من غير أي API key</span>
+    <h1>من فكرة مكتوبة إلى <span class="grad">Blueprint تقني</span></h1>
+    <p class="lead">
+      اكتب فكرة المشروع بالعربي، والأداة ترجّعلك Modules، Entities وعلاقاتها، API Endpoints،
+      Dependencies، Architecture Diagram، و Roadmap على مراحل — وتصدّرهم ملفات جاهزة تبدأ بيها.
+    </p>
+  </section>
+
+  <div class="layout">
+    <div>
+      <form class="card form" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>وصف المشروع</span>
+          <textarea
+            formControlName="description"
+            rows="7"
+            placeholder="مثال: عايزة أبني متجر إلكتروني لبيع الملابس، العميل يضيف للسلة ويدفع أونلاين، وأدير المنتجات والمخزون..."
+          ></textarea>
+          <small class="hint">
+            كل ما تكتب تفاصيل أكتر (المستخدمين، أهم سيناريو، الدفع، التقارير) الـ blueprint يبقى أدق.
+          </small>
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>نوع المشروع</span>
+            <select formControlName="projectType">
+              @if (options(); as meta) {
+                @for (type of meta.projectTypes; track type.key) {
+                  <option [value]="type.key">{{ type.label }}</option>
+                }
+              } @else {
+                <option value="auto">اكتشاف تلقائي</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span>حجم المشروع</span>
+            <select formControlName="scale">
+              @if (options(); as meta) {
+                @for (scale of meta.scales; track scale.key) {
+                  <option [value]="scale.key">{{ scale.label }}</option>
+                }
+              } @else {
+                <option value="medium">متوسط</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="examples">
+          <span class="muted">جرّب مثال:</span>
+          @for (example of examples; track example.label) {
+            <button type="button" class="chip" (click)="useExample(example)">{{ example.label }}</button>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <button type="submit" class="primary" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner"></span>
+            جاري التوليد...
+          } @else {
+            ولّد الـ Blueprint
+          }
+        </button>
+      </form>
+
+      @if (loading()) {
+        <div class="card skeleton">
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+      }
+
+      @if (blueprint(); as generated) {
+        <app-blueprint-view [blueprint]="generated" />
+      } @else if (!loading()) {
+        <section class="card empty">
+          <h3>الـ Blueprint بيطلع إيه؟</h3>
+          <p>نفس الستة مخرجات اللي أي مشروع محتاجها قبل أول سطر كود، متولدة من وصفك ومرتبة بشكل تقدر تنفذ بيه.</p>
+          <div class="grid">
+            <div><strong>Modules</strong>تقسيم النظام لـ modules بمسؤوليات واضحة</div>
+            <div><strong>Entities</strong>الجداول والخصائص والعلاقات بينها</div>
+            <div><strong>Endpoints</strong>REST API مقترحة ومجمعة بالـ module</div>
+            <div><strong>Diagram</strong>Architecture + ERD بيترسموا من نفس البيانات</div>
+            <div><strong>Roadmap</strong>مراحل تنفيذ بمدد واعتماديات</div>
+            <div><strong>Exports</strong>SQL، OpenAPI، وMermaid جاهزين للتحميل</div>
+          </div>
+        </section>
+      }
+    </div>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h3>Blueprints محفوظة <span class="count">{{ history().length }}</span></h3>
+        @if (history().length === 0) {
+          <p class="muted" style="font-size: 13px">لسه مفيش blueprints محفوظة. أول واحد هيتحفظ تلقائياً.</p>
+        }
+        @for (item of history(); track item.id) {
+          <a class="history-item" [routerLink]="['/blueprints', item.id]">
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.projectTypeLabel }} · {{ item.entityCount }} entities · {{ item.estimatedWeeks }} أسابيع</span>
+          </a>
+        }
+      </div>
+    </aside>
+  </div>
+</main>

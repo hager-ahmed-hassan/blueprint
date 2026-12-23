@@ -1,0 +1,229 @@
+<div class="blueprint">
+  <section class="card">
+    <div class="result-head">
+      <div>
+        <h2>{{ blueprint().title }}</h2>
+        <div class="meta-row">
+          <span class="tag">{{ blueprint().projectTypeLabel }}</span>
+          <span class="tag cyan">{{ blueprint().scaleLabel }}</span>
+          <span class="tag warn">{{ blueprint().estimate.complexityLabel }} · {{ blueprint().estimate.complexityScore }}/100</span>
+          <span class="tag ok">≈ {{ blueprint().estimate.estimatedWeeks }} أسابيع</span>
+        </div>
+      </div>
+      <div class="exports">
+        <button type="button" class="ghost" (click)="download('sql')">SQL Schema</button>
+        <button type="button" class="ghost" (click)="download('openapi.json')">OpenAPI</button>
+        <button type="button" class="ghost" (click)="download('mermaid')">Mermaid</button>
+        <button type="button" class="ghost" (click)="download('bundle')">تحميل الكل (ZIP)</button>
+      </div>
+    </div>
+
+    @if (downloadError()) {
+      <p class="error" style="margin-top:14px">{{ downloadError() }}</p>
+    }
+
+    <div class="stats" style="margin-top:18px">
+      <div class="stat"><b>{{ blueprint().summary.moduleCount }}</b><span>Modules</span></div>
+      <div class="stat"><b>{{ blueprint().summary.entityCount }}</b><span>Entities</span></div>
+      <div class="stat"><b>{{ blueprint().summary.endpointCount }}</b><span>API Endpoints</span></div>
+      <div class="stat"><b>{{ blueprint().summary.dependencyCount }}</b><span>Dependencies</span></div>
+      <div class="stat"><b>{{ blueprint().summary.phaseCount }}</b><span>Roadmap Phases</span></div>
+      <div class="stat"><b>{{ blueprint().summary.gapCount }}</b><span>Gaps</span></div>
+    </div>
+  </section>
+
+  <section class="card diagram-card">
+    <div class="diagram-tabs">
+      <button type="button" [class.active]="diagramTab() === 'architecture'" (click)="diagramTab.set('architecture')">
+        Architecture Diagram
+      </button>
+      <button type="button" [class.active]="diagramTab() === 'erd'" (click)="diagramTab.set('erd')">
+        Entity Relationship
+      </button>
+    </div>
+    <app-mermaid [code]="activeDiagram()" />
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>الـ Modules</h3>
+      <span class="count">{{ blueprint().modules.length }}</span>
+      <span class="bar"></span>
+    </div>
+    <div class="module-grid">
+      @for (module of blueprint().modules; track module.key) {
+        <article class="module">
+          <header>
+            <h4>{{ module.name }}</h4>
+            <span class="ar">{{ module.nameAr }}</span>
+          </header>
+          <p>{{ module.purpose }}</p>
+          <ul>
+            @for (item of module.responsibilities; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>الـ Entities والعلاقات</h3>
+      <span class="count">{{ blueprint().entities.length }}</span>
+      <span class="bar"></span>
+    </div>
+    <div class="entity-grid">
+      @for (entity of blueprint().entities; track entity.name) {
+        <article class="entity">
+          <header>
+            <h4>{{ entity.name }}</h4>
+            <span class="module-chip">{{ entity.moduleName }}</span>
+          </header>
+          <p class="desc">{{ entity.description }}</p>
+          <table class="props">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Type</th>
+                <th>ملاحظة</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (property of entity.properties; track property.name) {
+                <tr>
+                  <td class="name">
+                    {{ property.name }}
+                    @if (property.isKey) {
+                      <span class="key-mark">PK</span>
+                    }
+                  </td>
+                  <td class="type">{{ property.type }}</td>
+                  <td class="note">{{ property.note }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="rels">
+            @for (relationship of entity.relationships; track relationship.kind + relationship.target) {
+              <span class="rel">{{ relationship.kind }} <b>{{ relationship.target }}</b></span>
+            }
+            @if (entity.relationships.length === 0) {
+              <span class="rel">مفيش علاقات</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>API Endpoints</h3>
+      <span class="count">{{ blueprint().endpoints.length }}</span>
+      <span class="bar"></span>
+    </div>
+    @for (group of endpointGroups(); track group.module) {
+      <div class="endpoint-group">
+        <h4>{{ group.module }} · {{ group.items.length }}</h4>
+        @for (endpoint of group.items; track endpoint.method + endpoint.path) {
+          <div class="endpoint">
+            <span class="method" [class]="'method ' + endpoint.method.toLowerCase()">{{ endpoint.method }}</span>
+            <div>
+              <div class="path">{{ endpoint.path }}</div>
+              <div class="summary">{{ endpoint.summary }}</div>
+            </div>
+            <span class="lock">{{ endpoint.authRequired ? 'JWT' : 'public' }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>Dependencies بين الـ Modules</h3>
+      <span class="count">{{ blueprint().dependencies.length }}</span>
+      <span class="bar"></span>
+    </div>
+    @for (dependency of blueprint().dependencies; track dependency.fromKey + dependency.toKey) {
+      <div class="dep">
+        <span class="from">{{ dependency.from }}</span>
+        <span class="arrow">←</span>
+        <span class="to">
+          {{ dependency.to }}
+          <span class="kind">{{ dependencyKindLabel(dependency.kind) }}</span>
+        </span>
+        <p class="reason">{{ dependency.reason }}</p>
+      </div>
+    }
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>Development Roadmap</h3>
+      <span class="count">{{ blueprint().summary.totalWeeks }} أسبوع</span>
+      <span class="bar"></span>
+    </div>
+    <div class="timeline">
+      @for (phase of blueprint().roadmap; track phase.order) {
+        <div class="phase">
+          <div class="num">{{ phase.order }}</div>
+          <div class="body">
+            <header>
+              <h4>{{ phase.title }}</h4>
+              <span class="weeks">{{ phase.durationWeeks }} أسابيع</span>
+            </header>
+            <ul>
+              @for (goal of phase.goals; track goal) {
+                <li>{{ goal }}</li>
+              }
+            </ul>
+            <div class="deliverables">
+              @for (deliverable of phase.deliverables; track deliverable) {
+                <span>{{ deliverable }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>تحليل الفجوات</h3>
+      <span class="count">{{ blueprint().gaps.length }}</span>
+      <span class="bar"></span>
+    </div>
+    @if (blueprint().gaps.length === 0) {
+      <p class="muted">مفيش فجوات واضحة في الوصف. لسه راجع الـ modules بنفسك قبل التنفيذ.</p>
+    }
+    @for (gap of blueprint().gaps; track gap.title) {
+      <div class="gap">
+        <header>
+          <span class="sev" [class]="'sev ' + gap.severity">{{ severityLabel(gap.severity) }}</span>
+          <h4>{{ gap.title }}</h4>
+        </header>
+        <p>{{ gap.detail }}</p>
+        <span class="related">{{ gap.relatedTo }}</span>
+      </div>
+    }
+  </section>
+
+  <section class="card section">
+    <div class="section-head">
+      <h3>افتراضات الـ Blueprint</h3>
+      <span class="bar"></span>
+    </div>
+    <ul class="note-list">
+      @for (assumption of blueprint().assumptions; track assumption) {
+        <li>{{ assumption }}</li>
+      }
+      @for (note of blueprint().estimate.notes; track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+  </section>
+</div>
