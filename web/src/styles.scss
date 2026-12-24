@@ -1,3 +1,4 @@
+html { scroll-padding-top: 78px; }
 :root {
   --bg: #f5f7fb;
   --panel: #ffffff;
@@ -37,10 +38,10 @@ code, pre, .mono { font-family: var(--mono); }
 .muted { color: var(--muted); }
 .wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
 
+/* الهيدر مش sticky: كان بيلزق فوق المحتوى فيقصّ شريط التابات وسطر اختيار الـ entity */
 .site-header {
-  position: sticky; top: 0; z-index: 20;
-  backdrop-filter: blur(14px);
-  background: rgba(255, 255, 255, 0.85);
+  position: relative;
+  background: rgba(255, 255, 255, 0.985);
   border-bottom: 1px solid var(--border);
 }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
