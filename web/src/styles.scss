@@ -305,9 +305,9 @@ footer.site-footer { border-top: 1px solid var(--border); padding: 22px 0; color
     padding: 12px 14px;
   }
 
-  /* كل قسم كبير يبدأ صفحة جديدة */
-  .blueprint > section { break-before: page; page-break-before: always; }
-  .blueprint > section:first-child { break-before: auto; page-break-before: auto; }
+  /* الأقسام بتكمل على نفس الصفحة؛ بس اللي بيتحدد له page-break */
+  .blueprint > section { break-before: auto; page-break-before: auto; }
+  .blueprint > section.page-break { break-before: page; page-break-before: always; }
   .section-head { break-after: avoid; page-break-after: avoid; }
   .print-heading { font-size: 13pt; margin: 6px 0 10px; break-after: avoid; page-break-after: avoid; }
 
@@ -337,6 +337,29 @@ footer.site-footer { border-top: 1px solid var(--border); padding: 22px 0; color
     height: auto !important;
   }
   .diagram-card { break-inside: avoid; page-break-inside: avoid; }
+
+  /* غلاف الصفحة الأولى: يملا الصفحة بتوازن */
+  .print-cover {
+    height: 246mm;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14mm;
+    padding: 16mm 12mm;
+    border: none;
+  }
+  .cover-kicker { font-size: 11pt; letter-spacing: 2px; color: #6366f1; font-weight: 700; }
+  .cover-title { font-size: 30pt; line-height: 1.15; margin-top: 6mm; color: #101a2c; }
+  .cover-desc { margin-top: 6mm; font-size: 12pt; color: #3c4a63; max-width: 150mm; }
+  .cover-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .cover-stats div { border: 1px solid #dde3ee; border-radius: 12px; padding: 7mm 5mm; background: #fbfcff; }
+  .cover-stats b { display: block; font-size: 26pt; line-height: 1; color: #101a2c; }
+  .cover-stats span { font-size: 10pt; color: #5b6880; }
+  .cover-estimate { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm 6mm; }
+  .cover-estimate div { display: flex; justify-content: space-between; gap: 4mm; border-bottom: 1px solid #eef1f7; padding-bottom: 2mm; }
+  .cover-estimate span { font-size: 10.5pt; color: #5b6880; }
+  .cover-estimate b { font-size: 11pt; color: #101a2c; }
+  .cover-meta { margin-top: 6mm; font-size: 9.5pt; color: #8a97ad; }
 
   a { text-decoration: none; }
 }

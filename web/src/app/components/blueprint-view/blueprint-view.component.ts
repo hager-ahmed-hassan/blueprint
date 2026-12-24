@@ -2,11 +2,12 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Blueprint, EndpointSpec, ExportKind } from '../../models/blueprint.model';
 import { BlueprintService } from '../../services/blueprint.service';
 import { MermaidComponent } from '../mermaid/mermaid.component';
+import { UiPreviewComponent } from '../ui-preview/ui-preview.component';
 
 @Component({
   selector: 'app-blueprint-view',
   standalone: true,
-  imports: [MermaidComponent],
+  imports: [MermaidComponent, UiPreviewComponent],
   templateUrl: './blueprint-view.component.html'
 })
 export class BlueprintViewComponent {
@@ -14,7 +15,7 @@ export class BlueprintViewComponent {
 
   private readonly service = inject(BlueprintService);
 
-  readonly diagramTab = signal<'architecture' | 'erd'>('architecture');
+  readonly diagramTab = signal<'architecture' | 'erd' | 'ui'>('architecture');
   readonly downloadError = this.service.downloadError;
 
   readonly activeDiagram = computed(() =>

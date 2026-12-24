@@ -17,7 +17,6 @@ import { RouterLink, RouterOutlet } from '@angular/router';
         </a>
         <div class="header-actions">
           <span class="badge-soft badge-engine">v1 · rule-based engine</span>
-          <a class="badge-soft" href="https://github.com/hager-ahmed-hassan/blueprint" target="_blank" rel="noopener">Source</a>
         </div>
       </div>
     </header>

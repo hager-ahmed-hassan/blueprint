@@ -1,5 +1,33 @@
 <div class="blueprint">
-  <section class="card">
+  <section class="card print-only print-cover">
+    <div class="cover-top">
+      <p class="cover-kicker">Blueprint · تقرير تنفيذ</p>
+      <h2 class="cover-title">{{ blueprint().title }}</h2>
+      <p class="cover-desc">{{ blueprint().description }}</p>
+    </div>
+    <div class="cover-stats">
+      <div><b>{{ blueprint().summary.moduleCount }}</b><span>Modules</span></div>
+      <div><b>{{ blueprint().summary.entityCount }}</b><span>Entities</span></div>
+      <div><b>{{ blueprint().summary.endpointCount }}</b><span>API Endpoints</span></div>
+      <div><b>{{ blueprint().summary.dependencyCount }}</b><span>Dependencies</span></div>
+      <div><b>{{ blueprint().summary.phaseCount }}</b><span>Roadmap Phases</span></div>
+      <div><b>{{ blueprint().summary.gapCount }}</b><span>Gaps</span></div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-estimate">
+        <div><span>التعقيد</span><b>{{ blueprint().estimate.complexityLabel }} · {{ blueprint().estimate.complexityScore }}/100</b></div>
+        <div><span>المدة المتوقعة</span><b>{{ blueprint().estimate.estimatedWeeks }} أسبوع</b></div>
+        <div><span>أيام العمل</span><b>{{ blueprint().estimate.personDays }} يوم</b></div>
+        <div><span>الحجم</span><b>{{ blueprint().scaleLabel }}</b></div>
+      </div>
+      <p class="cover-meta">
+        النوع: {{ blueprint().projectTypeLabel }} · {{ blueprint().summary.moduleCount }} modules ·
+        {{ blueprint().summary.entityCount }} entities · {{ blueprint().summary.endpointCount }} endpoints
+      </p>
+    </div>
+  </section>
+
+  <section class="card screen-only">
     <div class="result-head">
       <div>
         <h2>{{ blueprint().title }}</h2>
@@ -41,12 +69,19 @@
       <button type="button" [class.active]="diagramTab() === 'erd'" (click)="diagramTab.set('erd')">
         Entity Relationship
       </button>
+      <button type="button" [class.active]="diagramTab() === 'ui'" (click)="diagramTab.set('ui')">
+        شكل الواجهة
+      </button>
     </div>
-    <app-mermaid [code]="activeDiagram()" />
+    @if (diagramTab() === 'ui') {
+      <app-ui-preview [blueprint]="blueprint()" />
+    } @else {
+      <app-mermaid [code]="activeDiagram()" />
+    }
   </section>
 
   <!-- للطباعة بس: الرسمتين مع بعض، عشان الـ PDF يطلع كامل -->
-  <section class="card diagram-card print-only">
+  <section class="card diagram-card print-only page-break">
     <h3 class="print-heading">Architecture Diagram</h3>
     <app-mermaid [code]="blueprint().diagrams.architecture" />
     <h3 class="print-heading">Entity Relationship Diagram</h3>
@@ -127,7 +162,13 @@
     </div>
   </section>
 
-  <section class="card section">
+  <!-- للطباعة بس: شاشات شكل الواجهة الأربعة -->
+  <section class="card section print-only page-break">
+    <h3 class="print-heading">شكل الواجهة المتوقع (مقترح من البيانات)</h3>
+    <app-ui-preview [blueprint]="blueprint()" />
+  </section>
+
+  <section class="card section page-break">
     <div class="section-head">
       <h3>API Endpoints</h3>
       <span class="count">{{ blueprint().endpoints.length }}</span>
