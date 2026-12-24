@@ -10,5 +10,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/blueprint/blueprint-page.component').then(module => module.BlueprintPageComponent)
   },
+  {
+    path: 'generator',
+    loadComponent: () =>
+      import('./pages/generator/generator-page.component').then(module => module.GeneratorPageComponent)
+  },
   { path: '**', redirectTo: '' }
 ];

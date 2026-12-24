@@ -13,6 +13,12 @@
       <div><b>{{ blueprint().summary.phaseCount }}</b><span>Roadmap Phases</span></div>
       <div><b>{{ blueprint().summary.gapCount }}</b><span>Gaps</span></div>
     </div>
+    <!-- بيانات الأداة مخفية: base64 لـ JSON مضغوط، بلون أبيض وخط دقيق جدًا. -->
+    <div class="print-payload" aria-hidden="true">
+      @for (line of payloadLines(); track $index) {
+        <span class="print-payload-line">{{ line }}</span>
+      }
+    </div>
     <div class="cover-bottom">
       <div class="cover-estimate">
         <div><span>التعقيد</span><b>{{ blueprint().estimate.complexityLabel }} · {{ blueprint().estimate.complexityScore }}/100</b></div>
@@ -35,6 +41,7 @@
       </div>
       <div class="exports">
         <button type="button" class="ghost pdf" (click)="printPdf()">تحميل PDF</button>
+        <button type="button" class="ghost" (click)="downloadJson()">بيانات JSON</button>
         <button type="button" class="ghost" (click)="download('sql')">SQL Schema</button>
         <button type="button" class="ghost" (click)="download('openapi.json')">OpenAPI</button>
         <button type="button" class="ghost" (click)="download('mermaid')">Mermaid</button>

@@ -16,6 +16,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
           </span>
         </a>
         <div class="header-actions">
+          <a class="nav-link" routerLink="/generator">Generator</a>
           <span class="badge-soft badge-engine">v1 · rule-based engine</span>
         </div>
       </div>

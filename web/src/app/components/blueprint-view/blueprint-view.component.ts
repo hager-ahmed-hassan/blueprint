@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Blueprint, EndpointSpec, ExportKind } from '../../models/blueprint.model';
 import { BlueprintService } from '../../services/blueprint.service';
 import { MermaidComponent } from '../mermaid/mermaid.component';
@@ -16,6 +16,37 @@ export class BlueprintViewComponent {
   private readonly service = inject(BlueprintService);
 
   readonly diagramTab = signal<'architecture' | 'erd' | 'ui'>('architecture');
+  /**
+   * JSON مضغوط ومشفّر base64، مقسّم شرائح قصيرة كل واحدة سطر:
+   * BPGEN:0001:<200 حرف> — عشان استخراج النص من الـ PDF يفضل سليم.
+   */
+  readonly payloadLines = signal<string[]>([]);
+
+  constructor() {
+    effect(() => {
+      void this.buildPayload(this.blueprint());
+    });
+  }
+
+  private async buildPayload(blueprint: Blueprint): Promise<void> {
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify(blueprint));
+      const compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+      const buffer = new Uint8Array(await new Response(compressed).arrayBuffer());
+      let binary = '';
+      for (let index = 0; index < buffer.length; index++) {
+        binary += String.fromCharCode(buffer[index]);
+      }
+      const base64 = btoa(binary);
+      const lines: string[] = [];
+      for (let offset = 0, index = 1; offset < base64.length; offset += 150, index++) {
+        lines.push(`BPGEN:${String(index).padStart(4, '0')}:${base64.slice(offset, offset + 150)}`);
+      }
+      this.payloadLines.set(lines);
+    } catch {
+      this.payloadLines.set([]);
+    }
+  }
   readonly downloadError = this.service.downloadError;
 
   readonly activeDiagram = computed(() =>
@@ -56,6 +87,28 @@ export class BlueprintViewComponent {
     window.addEventListener('afterprint', restore);
     window.print();
     window.setTimeout(restore, 120000);
+  }
+
+  /**
+   * تصدير بيانات الـ blueprint كـ JSON — ده اللي صفحة Generator بتقراه
+   * (الـ PDF بيتعمل من طباعة المتصفح، فمش بنقدر ندمج جواه بيانات).
+   */
+  downloadJson(): void {
+    const blueprint = this.blueprint();
+    // اسم الملف بالإنجليزي عن قصد: Chrome بيرمي اسم ملف عربي وبيحطه "download".
+    const slug = `blueprint-${blueprint.id.slice(0, 8)}`;
+    const blob = new Blob([JSON.stringify(blueprint, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = slug + '.json';
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    window.setTimeout(() => {
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    }, 4000);
   }
 
   severityLabel(severity: string): string {
