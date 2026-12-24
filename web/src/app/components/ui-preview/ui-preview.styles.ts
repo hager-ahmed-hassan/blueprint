@@ -16,6 +16,7 @@ export const UI_PREVIEW_CSS = `
 .ui-body { display: flex; min-height: 420px; }
 .ui-nav { width: 190px; flex: 0 0 190px; background: #f8fafd; border-inline-end: 1px solid #e9eef6; padding: 12px 10px; display: grid; gap: 3px; align-content: start; }
 .ui-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12.5px; color: #101a2c; margin-bottom: 10px; }
+.ui-brand > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-mark { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #6366f1, #22d3ee); color: #08101f; display: grid; place-items: center; font-weight: 900; font-size: 12px; }
 .ui-nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; font-size: 12px; color: #5b6880; }
 .ui-nav-item.on { background: #eef0ff; color: #4338ca; font-weight: 600; }

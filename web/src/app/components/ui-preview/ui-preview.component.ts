@@ -64,7 +64,7 @@ interface FieldView {
               <div class="ui-topbar">
                 <div>
                   <h3>لوحة التحكم</h3>
-                  <p>{{ blueprint().projectTypeLabel }} · {{ blueprint().scaleLabel }}</p>
+                  <p>{{ blueprint().scaleLabel }} · {{ blueprint().summary.entityCount }} entities</p>
                 </div>
                 <button type="button" class="ui-btn">إضافة {{ entity().name }}</button>
               </div>
@@ -298,7 +298,7 @@ export class UiPreviewComponent {
     return chosen ?? list[0];
   });
 
-  readonly shortTitle = computed(() => this.blueprint().projectTypeLabel || 'Blueprint');
+  readonly shortTitle = computed(() => this.blueprint().title || 'Blueprint');
 
   readonly appHost = computed(() => {
     const slug = (this.blueprint().projectTypeKey || 'app').replace(/[^a-z0-9-]/gi, '');

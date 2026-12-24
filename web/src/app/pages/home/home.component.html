@@ -107,7 +107,7 @@
         @for (item of history(); track item.id) {
           <a class="history-item" [routerLink]="['/blueprints', item.id]">
             <strong>{{ item.title }}</strong>
-            <span>{{ item.projectTypeLabel }} · {{ item.entityCount }} entities · {{ item.estimatedWeeks }} أسابيع</span>
+            <span>{{ item.entityCount }} entities · {{ item.estimatedWeeks }} أسابيع</span>
           </a>
         }
       </div>
