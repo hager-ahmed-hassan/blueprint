@@ -25,8 +25,7 @@ interface FieldView {
     <div class="ui-preview">
       <div class="ui-toolbar">
         <div class="ui-toolbar-group">
-          <label class="ui-toolbar-label" for="ui-entity">الـ Entity</label>
-          <select id="ui-entity" (change)="entityName.set($any($event.target).value)">
+          <select id="ui-entity" aria-label="اختيار الـ Entity" (change)="entityName.set($any($event.target).value)">
             @for (item of blueprint().entities; track item.name) {
               <option [value]="item.name" [selected]="item.name === entity().name">{{ item.name }}</option>
             }
