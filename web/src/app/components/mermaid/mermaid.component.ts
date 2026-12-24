@@ -41,13 +41,20 @@ export class MermaidComponent implements OnChanges {
         securityLevel: 'strict',
         fontFamily: 'Cairo, Segoe UI, Tahoma, sans-serif',
         themeVariables: {
-          background: '#0a1226',
-          primaryColor: '#1e2a4d',
-          primaryTextColor: '#e9edf9',
-          primaryBorderColor: '#3b4d7a',
+          background: '#ffffff',
+          primaryColor: '#eef2ff',
+          primaryTextColor: '#101a2c',
+          primaryBorderColor: '#c7d2fe',
           lineColor: '#64748b',
-          secondaryColor: '#16203d',
-          tertiaryColor: '#101a33',
+          secondaryColor: '#f8fafc',
+          tertiaryColor: '#f1f5f9',
+          mainBkg: '#eef2ff',
+          nodeBorder: '#c7d2fe',
+          clusterBkg: '#f8fafc',
+          clusterBorder: '#dbe3f0',
+          titleColor: '#101a2c',
+          edgeLabelBackground: '#ffffff',
+          textColor: '#101a2c',
           fontSize: '14px'
         }
       });
