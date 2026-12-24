@@ -11,6 +11,7 @@
         </div>
       </div>
       <div class="exports">
+        <button type="button" class="ghost pdf" (click)="printPdf()">تحميل PDF</button>
         <button type="button" class="ghost" (click)="download('sql')">SQL Schema</button>
         <button type="button" class="ghost" (click)="download('openapi.json')">OpenAPI</button>
         <button type="button" class="ghost" (click)="download('mermaid')">Mermaid</button>
@@ -32,7 +33,7 @@
     </div>
   </section>
 
-  <section class="card diagram-card">
+  <section class="card diagram-card screen-only">
     <div class="diagram-tabs">
       <button type="button" [class.active]="diagramTab() === 'architecture'" (click)="diagramTab.set('architecture')">
         Architecture Diagram
@@ -42,6 +43,14 @@
       </button>
     </div>
     <app-mermaid [code]="activeDiagram()" />
+  </section>
+
+  <!-- للطباعة بس: الرسمتين مع بعض، عشان الـ PDF يطلع كامل -->
+  <section class="card diagram-card print-only">
+    <h3 class="print-heading">Architecture Diagram</h3>
+    <app-mermaid [code]="blueprint().diagrams.architecture" />
+    <h3 class="print-heading">Entity Relationship Diagram</h3>
+    <app-mermaid [code]="blueprint().diagrams.entityRelationship" />
   </section>
 
   <section class="card section">

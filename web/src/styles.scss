@@ -274,3 +274,69 @@ table.props td.note { color: var(--muted); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 footer.site-footer { border-top: 1px solid var(--border); padding: 22px 0; color: var(--muted); font-size: 12.5px; text-align: center; }
+
+/* ===== الطباعة / تصدير PDF ===== */
+.print-only { display: none; }
+
+@media print {
+  @page { size: A4; margin: 12mm 11mm; }
+
+  html, body { background: #ffffff !important; }
+  body {
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #101a2c;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .site-header, footer.site-footer, .sidebar, .hero, form.card, .empty, .skeleton,
+  .exports, .diagram-tabs, .screen-only { display: none !important; }
+  .print-only { display: block !important; }
+
+  .wrap { max-width: none; padding: 0; }
+  .layout { display: block; padding-bottom: 0; }
+  .blueprint { margin-top: 0; gap: 0; }
+
+  .card {
+    border: 1px solid #dde3ee;
+    box-shadow: none;
+    background: #ffffff;
+    padding: 12px 14px;
+  }
+
+  /* كل قسم كبير يبدأ صفحة جديدة */
+  .blueprint > section { break-before: page; page-break-before: always; }
+  .blueprint > section:first-child { break-before: auto; page-break-before: auto; }
+  .section-head { break-after: avoid; page-break-after: avoid; }
+  .print-heading { font-size: 13pt; margin: 6px 0 10px; break-after: avoid; page-break-after: avoid; }
+
+  .result-head h2 { font-size: 20pt; }
+  .meta-row { gap: 6px; }
+  .tag { background: #f4f6fb !important; color: #101a2c !important; border: 1px solid #dde3ee; }
+  .stats { gap: 8px; }
+  .stat { background: #f8fafc !important; break-inside: avoid; page-break-inside: avoid; }
+
+  .module-grid, .entity-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .module, .entity, .gap, .dep, .phase, .endpoint {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff;
+  }
+  .endpoint { padding: 6px 10px; }
+  .method { border: 1px solid #dde3ee; }
+  table.props td, table.props th { padding: 4px 10px; }
+  .note-list, .module ul, .phase ul { font-size: 10pt; }
+
+  /* الرسمتين كاملين ومش مقصوصين */
+  .mermaid-host { overflow: visible !important; min-height: 0 !important; padding: 0 !important; }
+  .mermaid-host svg {
+    max-width: 100% !important;
+    max-height: 240mm !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .diagram-card { break-inside: avoid; page-break-inside: avoid; }
+
+  a { text-decoration: none; }
+}

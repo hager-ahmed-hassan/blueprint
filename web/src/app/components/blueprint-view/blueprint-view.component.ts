@@ -38,6 +38,25 @@ export class BlueprintViewComponent {
     this.service.download(this.blueprint().id, kind);
   }
 
+  /**
+   * تحميل الـ blueprint كـ PDF: بنستخدم طباعة المتصفح مع print stylesheet مخصص،
+   * فالنص العربي والـ SVG بيطلعوا حادين (نص حقيقي، مش صورة).
+   */
+  printPdf(): void {
+    const previousTitle = document.title;
+    const projectTitle = (this.blueprint().title ?? '').trim();
+    document.title = projectTitle ? `Blueprint - ${projectTitle}` : 'Blueprint';
+
+    const restore = (): void => {
+      document.title = previousTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+
+    window.addEventListener('afterprint', restore);
+    window.print();
+    window.setTimeout(restore, 120000);
+  }
+
   severityLabel(severity: string): string {
     return severity === 'high' ? 'مهم' : severity === 'medium' ? 'متوسط' : 'بسيط';
   }
