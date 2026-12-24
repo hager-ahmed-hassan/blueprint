@@ -24,21 +24,23 @@ interface FieldView {
   template: `
     <div class="ui-preview">
       <div class="ui-toolbar">
-        <label class="muted" style="font-size: 12px">الـ Entity</label>
-        <select (change)="entityName.set($any($event.target).value)">
-          @for (item of blueprint().entities; track item.name) {
-            <option [value]="item.name" [selected]="item.name === entity().name">{{ item.name }}</option>
-          }
-        </select>
-
-        <div class="spacer"></div>
-
-        <div class="ui-frame-toggle">
-          <button type="button" class="ghost" [class.on]="frame() === 'laptop'" (click)="frame.set('laptop')">لاب</button>
-          <button type="button" class="ghost" [class.on]="frame() === 'mobile'" (click)="frame.set('mobile')">موبايل</button>
+        <div class="ui-toolbar-group">
+          <label class="ui-toolbar-label" for="ui-entity">الـ Entity</label>
+          <select id="ui-entity" (change)="entityName.set($any($event.target).value)">
+            @for (item of blueprint().entities; track item.name) {
+              <option [value]="item.name" [selected]="item.name === entity().name">{{ item.name }}</option>
+            }
+          </select>
         </div>
 
-        <button type="button" class="ghost" (click)="downloadPng()">تحميل الشاشة PNG</button>
+        <div class="ui-toolbar-group">
+          <div class="ui-frame-toggle">
+            <button type="button" class="ghost" [class.on]="frame() === 'laptop'" (click)="frame.set('laptop')">لاب</button>
+            <button type="button" class="ghost" [class.on]="frame() === 'mobile'" (click)="frame.set('mobile')">موبايل</button>
+          </div>
+
+          <button type="button" class="ghost" (click)="downloadPng()">تحميل الشاشة PNG</button>
+        </div>
       </div>
 
       <div class="ui-screen-tabs">

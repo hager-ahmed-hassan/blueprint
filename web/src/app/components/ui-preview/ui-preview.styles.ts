@@ -1,8 +1,9 @@
 /** ستايلات معاينة الواجهة — بتتستخدم في الصفحة وفي تصدير الـ PNG. */
 export const UI_PREVIEW_CSS = `
-.ui-preview { display: grid; gap: 14px; padding: 14px 16px 18px; scroll-margin-top: 78px; }
-.ui-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; scroll-margin-top: 78px; }
-.ui-toolbar .spacer { flex: 1; }
+.ui-preview { display: grid; gap: 14px; padding: 14px 16px 18px; scroll-margin-top: 78px; box-sizing: border-box; max-width: 100%; }
+.ui-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; width: 100%; max-width: 100%; box-sizing: border-box; scroll-margin-top: 78px; }
+.ui-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+.ui-toolbar-label { font-size: 12px; color: #5b6880; white-space: nowrap; flex: 0 0 auto; }
 .ui-toolbar select, .ui-toolbar button { font-family: inherit; }
 .ui-frame { border: 1px solid #dde3ee; border-radius: 14px; overflow: hidden; background: #ffffff; box-shadow: 0 10px 30px rgba(16, 26, 44, 0.08); margin: 0 auto; }
 .ui-frame.laptop { width: 100%; max-width: 980px; }
@@ -83,7 +84,7 @@ export const UI_PREVIEW_CSS = `
 .ui-frame-toggle { display: flex; border: 1px solid #dde3ee; border-radius: 9px; overflow: hidden; }
 .ui-frame-toggle button { border: none; border-radius: 0; background: #fff; color: #5b6880; padding: 6px 11px; font-size: 11px; font-family: inherit; cursor: pointer; }
 .ui-frame-toggle button.on { background: #eef0ff; color: #4338ca; font-weight: 700; }
-.ui-toolbar select { width: auto; min-width: 120px; max-width: 220px; border: 1px solid #dde3ee; border-radius: 8px; padding: 5px 8px; font-size: 11.5px; background: #fff; color: #24304a; font-family: inherit; }
+.ui-toolbar select { width: auto; min-width: 110px; max-width: 200px; flex: 0 1 auto; border: 1px solid #dde3ee; border-radius: 8px; padding: 5px 8px; font-size: 11.5px; background: #fff; color: #24304a; font-family: inherit; }
 .ui-toolbar button.ghost { background: #fff; color: #4338ca; border: 1px solid #dde3ee; border-radius: 9px; padding: 6px 11px; font-size: 11.5px; font-family: inherit; font-weight: 600; cursor: pointer; }
 .ui-screen { display: none; }
 .ui-screen.active { display: block; }
