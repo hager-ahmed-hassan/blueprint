@@ -9,6 +9,43 @@ Development Roadmap، وتحليل للفجوات في الوصف + تقدير �
 
 ---
 
+## نسختين من نفس الأداة
+
+فيه نسختين شغالين من نفس المحرك، والاتنين مستقلين عن بعض:
+
+| النسخة | فين بتشتغل | إزاي |
+| --- | --- | --- |
+| **Static — في المتصفح** | <https://hager-ahmed-hassan.github.io/blueprint/> | Angular بس. محرك التوليد والتصدير مكتوبين TypeScript جوه الـ app (`web/src/app/engine/`)، فمفيش أي API ولا سيرفر |
+| **.NET API — نسخة السيرفر** | سيرفر | `api/Blueprint.Api` زي ما هو: نفس المحرك في C# + تخزين في database + Swagger |
+
+النسخة الـ static:
+
+- بتشتغل كلها في المتصفح: التوليد، تحليل الفجوات، الـ roadmap، التقدير، والـ diagrams.
+- بتصدّر SQL schema و OpenAPI spec و Mermaid و ZIP من غير أي سيرفر (الملفات بتتولد في الـ browser).
+- بتحفظ الـ blueprints في `localStorage` بدل الـ database، فآخر 20 blueprint بيفضلوا موجودين على نفس الجهاز.
+- مبتكلمش الـ API خالص، ومحتاجة إنها تتقدم من غير `/api` (مفيش أي request خارجي).
+
+### إزاي تبنيها
+
+```bash
+cd web
+npm install
+npm run build          # production، والـ base href متظبط على /blueprint/
+npm run build:pages    # نفس الحاجة + 404.html (fallback للـ deep links) + .nojekyll
+```
+
+النشر: الـ output اللي في `dist/web/browser` هو اللي بيتنشر على GitHub Pages من branch اسمه `gh-pages`:
+
+```bash
+cd web && npm run build:pages
+cd .. && git subtree push --prefix web/dist/web/browser origin gh-pages
+```
+
+الـ `404.html` نسخة من `index.html`، فالرابط العميق زي `/blueprint/blueprints/<id>` بيفتح الـ app بدل ما يعمل 404.
+
+> ملاحظة: لو حبيتي النشر يبقى أوتوماتيك بـ GitHub Actions، محتاج الـ workflow (بيانات الـ repo: `.github/workflows/pages.yml`)
+> و token فيه `workflow` scope. النسخة اللي منشورة دلوقتي اتبنت وانرفعت على `gh-pages` من غير ما تحتاج ده.
+
 ## الستاك
 
 | الجزء | التقنية |

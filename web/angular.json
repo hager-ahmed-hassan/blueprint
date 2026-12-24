@@ -53,7 +53,8 @@
                   "maximumError": "12kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/blueprint/"
             },
             "development": {
               "optimization": false,

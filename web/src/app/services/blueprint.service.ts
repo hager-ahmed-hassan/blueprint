@@ -1,6 +1,5 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
 import {
   Blueprint,
   BlueprintListItem,
@@ -8,80 +7,127 @@ import {
   GenerateBlueprintRequest,
   MetaOptions
 } from '../models/blueprint.model';
+import { ExportArtifact, buildExport, generateBlueprint, metaOptions } from '../engine';
 
+const STORAGE_KEY = 'blueprint.history.v1';
+const MAX_HISTORY = 20;
+
+/**
+ * نفس الـ service اللي الـ components بتستخدمه، بس مفيش HTTP خالص:
+ * التوليد والتصدير بيتموا في المتصفح، والتاريخ بيتحفظ في localStorage.
+ */
 @Injectable({ providedIn: 'root' })
 export class BlueprintService {
-  private readonly http = inject(HttpClient);
-  private readonly base = '/api';
-
   readonly downloadError = signal<string | null>(null);
 
   options(): Observable<MetaOptions> {
-    return this.http.get<MetaOptions>(`${this.base}/meta/options`);
+    return of(metaOptions());
   }
 
   generate(request: GenerateBlueprintRequest): Observable<Blueprint> {
-    return this.http.post<Blueprint>(`${this.base}/blueprints`, request);
+    try {
+      const blueprint = generateBlueprint(request);
+      this.save(blueprint);
+      return of(blueprint);
+    } catch (error) {
+      return throwError(() => error);
+    }
   }
 
   list(): Observable<BlueprintListItem[]> {
-    return this.http.get<BlueprintListItem[]>(`${this.base}/blueprints`);
+    return of(this.read().map(item => toListItem(item)));
   }
 
   get(id: string): Observable<Blueprint> {
-    return this.http.get<Blueprint>(`${this.base}/blueprints/${id}`);
+    const blueprint = this.read().find(item => item.id === id);
+    return blueprint ? of(blueprint) : throwError(() => new Error('الـ blueprint مش موجود في المتصفح ده.'));
   }
 
   remove(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/blueprints/${id}`);
+    this.write(this.read().filter(item => item.id !== id));
+    return of(undefined);
   }
 
   download(id: string, kind: ExportKind): void {
     this.downloadError.set(null);
-    this.http
-      .get(`${this.base}/blueprints/${id}/exports/${kind}`, { observe: 'response', responseType: 'blob' })
-      .subscribe({
-        next: (response) => {
-          const blob = response.body;
-          if (!blob) {
-            return;
-          }
 
-          const filename = this.filenameFrom(response.headers.get('content-disposition')) ?? `blueprint-${kind}`;
-          const url = URL.createObjectURL(blob);
-          const anchor = document.createElement('a');
-          anchor.href = url;
-          anchor.download = filename;
-          anchor.click();
-          URL.revokeObjectURL(url);
-        },
-        error: () => this.downloadError.set('التحميل فشل. جرّب تاني.')
-      });
+    const blueprint = this.read().find(item => item.id === id);
+    if (!blueprint) {
+      this.downloadError.set('مش قادر ألاقي الـ blueprint ده. جرّب تولّده تاني.');
+      return;
+    }
+
+    try {
+      triggerDownload(buildExport(blueprint, kind));
+    } catch {
+      this.downloadError.set('التحميل فشل. جرّب تاني.');
+    }
   }
 
   static describeError(error: unknown): string {
-    const httpError = error as HttpErrorResponse;
-    if (httpError?.status === 0) {
-      return 'مش قادر أوصل للـ API. تأكد إن الـ API شغال (dotnet run) على المنفذ 5080.';
+    if (error instanceof Error && error.message) {
+      return error.message;
     }
 
-    const body = httpError?.error;
-    if (body?.errors && typeof body.errors === 'object') {
-      const first = Object.values(body.errors)[0];
-      if (Array.isArray(first) && first.length > 0) {
-        return String(first[0]);
+    return 'حدث خطأ غير متوقع. جرّب تاني.';
+  }
+
+  private save(blueprint: Blueprint): void {
+    const history = [blueprint, ...this.read().filter(item => item.id !== blueprint.id)];
+    this.write(history.slice(0, MAX_HISTORY));
+  }
+
+  private read(): Blueprint[] {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return [];
       }
-    }
 
-    return body?.detail ?? body?.title ?? 'حدث خطأ غير متوقع. جرّب تاني.';
+      const parsed = JSON.parse(raw) as unknown;
+      return Array.isArray(parsed) ? (parsed as Blueprint[]) : [];
+    } catch {
+      return [];
+    }
   }
 
-  private filenameFrom(header: string | null): string | null {
-    if (!header) {
-      return null;
+  private write(items: Blueprint[]): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // المتصفح ممكن يمنع الـ storage (private mode) — التوليد نفسه شغال عادي.
     }
-
-    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header);
-    return match ? decodeURIComponent(match[1]) : null;
   }
+}
+
+function toListItem(blueprint: Blueprint): BlueprintListItem {
+  return {
+    id: blueprint.id,
+    title: blueprint.title,
+    projectTypeLabel: blueprint.projectTypeLabel,
+    scaleLabel: blueprint.scaleLabel,
+    createdAt: blueprint.createdAt,
+    moduleCount: blueprint.summary.moduleCount,
+    entityCount: blueprint.summary.entityCount,
+    endpointCount: blueprint.summary.endpointCount,
+    estimatedWeeks: blueprint.summary.totalWeeks,
+    complexityLabel: blueprint.estimate.complexityLabel
+  };
+}
+
+/** التحميل من غير سيرفر: blob URL + anchor — بيشتغل على الموبايل واللابتوب. */
+function triggerDownload(artifact: ExportArtifact): void {
+  const url = URL.createObjectURL(artifact.blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = artifact.filename;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+
+  window.setTimeout(() => {
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }, 4000);
 }
