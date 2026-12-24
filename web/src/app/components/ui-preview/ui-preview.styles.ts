@@ -1,6 +1,6 @@
 /** ستايلات معاينة الواجهة — بتتستخدم في الصفحة وفي تصدير الـ PNG. */
 export const UI_PREVIEW_CSS = `
-.ui-preview { display: grid; gap: 14px; scroll-margin-top: 78px; }
+.ui-preview { display: grid; gap: 14px; padding: 14px 16px 18px; scroll-margin-top: 78px; }
 .ui-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; scroll-margin-top: 78px; }
 .ui-toolbar .spacer { flex: 1; }
 .ui-toolbar select, .ui-toolbar button { font-family: inherit; }
