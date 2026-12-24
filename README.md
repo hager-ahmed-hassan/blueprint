@@ -205,6 +205,36 @@ docker compose up -d --build
 
 ---
 
+## CORS و Demo mode (للنشر العام)
+
+**CORS:** الـ origins المسموح لها بقت من الإعدادات بدل ما تكون مكتوبة في الكود:
+
+| المصدر | الأولوية |
+| --- | --- |
+| environment variable `BLUEPRINT_ALLOWED_ORIGINS` (أكتر من origin مفصولين بفاصلة) | الأعلى |
+| `Blueprint:AllowedOrigins` في `appsettings.json` | التاني |
+| الافتراضي لو مفيش حاجة متظبطة: `http://localhost:4200`, `http://127.0.0.1:4200`, `http://localhost:8080` | الأخير |
+
+مثال للنشر:
+
+```bash
+export BLUEPRINT_ALLOWED_ORIGINS="https://hager-ahmed-hassan.github.io,http://localhost:4200"
+```
+
+`appsettings.Production.json` فيها origin الـ GitHub Pages (`https://hager-ahmed-hassan.github.io`) جاهز،
+فتشتغل من غير أي environment variable لو الـ frontend على Pages.
+
+**Demo mode:** نسخة عرض عامة من غير تسجيل دخول، فبتتفعّل بـ `Blueprint__DemoMode=true` (مقفولة افتراضياً):
+
+- `DELETE /api/blueprints/{id}` بيرجع **403** برسالة عربية واضحة بدل ما يمسح حاجة.
+- عند أول تشغيل، لو الـ database فاضية، بيتضاف **blueprint تجريبي واحد** (متجر إلكتروني) عشان القائمة متبقاش فاضية.
+- التوليد (`POST`) والقراءة (`GET`) شغالين عادي في الوضع ده.
+
+```bash
+export Blueprint__DemoMode=true
+cd api/Blueprint.Api && dotnet run
+```
+
 ## هيكل المشروع
 
 ```

@@ -108,16 +108,31 @@ else
     builder.Services.AddSingleton<IBlueprintGenerator, RuleBasedBlueprintGenerator>();
 }
 
+// الـ origins المسموح لها من الـ configuration، عشان الـ frontend المنشور يشتغل من غير تعديل كود:
+// BLUEPRINT_ALLOWED_ORIGINS (مفصولة بفاصلة) أو Blueprint:AllowedOrigins في appsettings.
+var defaultOrigins = new[]
+{
+    "http://localhost:4200",
+    "http://127.0.0.1:4200",
+    "http://localhost:8080"
+};
+var configuredOrigins = Environment.GetEnvironmentVariable("BLUEPRINT_ALLOWED_ORIGINS")
+    ?? builder.Configuration["Blueprint:AllowedOrigins"];
+var allowedOrigins = string.IsNullOrWhiteSpace(configuredOrigins)
+    ? defaultOrigins
+    : configuredOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("web", policy => policy
-        .WithOrigins(
-            "http://localhost:4200",
-            "http://127.0.0.1:4200",
-            "http://localhost:8080")
+        .WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
+
+// نسخة العرض: الحذف مقفول + blueprint تجريبي. مقفولة افتراضياً.
+var demoMode = builder.Configuration.GetValue<bool>("Blueprint:DemoMode");
+builder.Services.AddSingleton(new DemoModeOptions(demoMode));
 
 var app = builder.Build();
 
@@ -125,6 +140,11 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BlueprintDbContext>();
     db.Database.EnsureCreated();
+}
+
+if (demoMode)
+{
+    await DemoSeeder.EnsureSampleBlueprintAsync(app.Services);
 }
 
 app.UseExceptionHandler();

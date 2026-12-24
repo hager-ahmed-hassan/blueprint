@@ -2,6 +2,7 @@ using Blueprint.Api.Contracts;
 using Blueprint.Api.Data;
 using Blueprint.Api.Domain;
 using Blueprint.Api.Generation;
+using Blueprint.Api.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Blueprint.Api.Controllers;
@@ -14,11 +15,16 @@ public sealed class BlueprintsController : ControllerBase
 {
     private readonly IBlueprintGenerator _generator;
     private readonly IBlueprintRepository _repository;
+    private readonly DemoModeOptions _demoMode;
 
-    public BlueprintsController(IBlueprintGenerator generator, IBlueprintRepository repository)
+    public BlueprintsController(
+        IBlueprintGenerator generator,
+        IBlueprintRepository repository,
+        DemoModeOptions demoMode)
     {
         _generator = generator;
         _repository = repository;
+        _demoMode = demoMode;
     }
 
     /// <summary>بياخد وصف المشروع ويرجّع Blueprint كامل، ويحفظه عشان ترجع له بعدين.</summary>
@@ -71,9 +77,22 @@ public sealed class BlueprintsController : ControllerBase
     /// <summary>حذف blueprint.</summary>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        if (_demoMode.Enabled)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new ProblemDetails
+            {
+                Status = StatusCodes.Status403Forbidden,
+                Title = "الحذف مقفول في نسخة العرض.",
+                Detail = "دي نسخة demo عامة، فالحذف متقفل عشان مفيش حد يمسح شغل حد تاني. " +
+                         "لو بتشغّل الـ API عندك، شيل الإعداد Blueprint__DemoMode عشان الحذف يشتغل.",
+                Instance = HttpContext.Request.Path
+            });
+        }
+
         var deleted = await _repository.DeleteAsync(id, cancellationToken);
         if (!deleted)
         {
