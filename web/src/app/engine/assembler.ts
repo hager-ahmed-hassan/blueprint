@@ -14,6 +14,7 @@ import { ArchetypePack, ScaleOption } from './types';
 import { buildArchitecture, buildEntityRelationship } from './mermaid';
 import { buildRoadmap } from './roadmap';
 import { analyzeGaps } from './gaps';
+import { buildProjectTitle } from './title';
 
 export function assemble(
   request: GenerateBlueprintRequest,
@@ -28,7 +29,10 @@ export function assemble(
 ): Blueprint {
   const document: Blueprint = {
     id: newId(),
-    title: request.title && request.title.trim().length > 0 ? request.title.trim() : `خريطة تنفيذ: ${projectTypeLabel}`,
+    title:
+      request.title && request.title.trim().length > 0
+        ? request.title.trim()
+        : buildProjectTitle(request.description, projectTypeLabel),
     description: request.description.trim(),
     projectTypeKey: pack.key,
     projectTypeLabel,
