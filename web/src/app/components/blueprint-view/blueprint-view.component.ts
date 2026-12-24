@@ -42,6 +42,8 @@ export class BlueprintViewComponent {
       for (let offset = 0, index = 1; offset < base64.length; offset += 150, index++) {
         lines.push(`BPGEN:${String(index).padStart(4, '0')}:${base64.slice(offset, offset + 150)}`);
       }
+      // عدد الشرائح الكلي، عشان اللي بيقرأ الملف يعرف لو شريحة ضاعت.
+      lines.push(`BPGEN:TOTAL:${String(lines.length).padStart(4, '0')}`);
       this.payloadLines.set(lines);
     } catch {
       this.payloadLines.set([]);
