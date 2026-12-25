@@ -1,5 +1,13 @@
 import { Routes } from '@angular/router';
 
+/** الأداة بقت موقع مستقل — أي لينك قديم لـ /generator يروح لها على طول. */
+const GENERATOR_URL = 'https://hager-ahmed-hassan.github.io/blueprint-generator/';
+
+const redirectToGenerator = (): boolean => {
+  window.location.replace(GENERATOR_URL);
+  return false;
+};
+
 export const routes: Routes = [
   {
     path: '',
@@ -12,8 +20,7 @@ export const routes: Routes = [
   },
   {
     path: 'generator',
-    loadComponent: () =>
-      import('./pages/generator/generator-page.component').then(module => module.GeneratorPageComponent)
+    canActivate: [redirectToGenerator]
   },
   { path: '**', redirectTo: '' }
 ];
